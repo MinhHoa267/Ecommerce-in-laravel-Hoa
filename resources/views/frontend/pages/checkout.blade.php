@@ -577,5 +577,68 @@
 		});
 
 	</script>
+    <script>
+        $(document).ready(function() {
+            // Khởi tạo select2 và nice-select
+            $("select.select2").select2();
+            $('select.nice-select').niceSelect();
+
+            // Lưu dữ liệu vào localStorage khi người dùng nhập hoặc thay đổi
+            $('#checkoutForm input, #checkoutForm select').on('input change', function() {
+                const name = $(this).attr('name');
+                const value = $(this).val();
+                if (name && value) {
+                    localStorage.setItem(name, value);
+                }
+            });
+
+            // Lưu radio button
+            $('#checkoutForm input[type="radio"]').on('change', function() {
+                if ($(this).is(':checked')) {
+                    localStorage.setItem('payment_method', $(this).val());
+                }
+            });
+
+            // Khôi phục dữ liệu từ localStorage khi trang tải
+            $('#checkoutForm input, #checkoutForm select').each(function() {
+                const name = $(this).attr('name');
+                const savedValue = localStorage.getItem(name);
+                if (savedValue && !$(this).val()) {
+                    $(this).val(savedValue);
+                    if ($(this).is('select')) {
+                        $(this).trigger('change'); // Cập nhật nice-select/select2
+                    }
+                }
+            });
+
+            // Khôi phục radio button
+            const savedPaymentMethod = localStorage.getItem('payment_method');
+            if (savedPaymentMethod) {
+                $(`input[name="payment_method"][value="${savedPaymentMethod}"]`).prop('checked', true);
+            }
+
+            // Xóa localStorage sau khi gửi form thành công
+            $('#checkoutForm').on('submit', function() {
+                localStorage.removeItem('first_name');
+                localStorage.removeItem('last_name');
+                localStorage.removeItem('email');
+                localStorage.removeItem('phone');
+                localStorage.removeItem('country');
+                localStorage.removeItem('address1');
+                localStorage.removeItem('address2');
+                localStorage.removeItem('post_code');
+                localStorage.removeItem('shipping');
+                localStorage.removeItem('payment_method');
+            });
+
+            // Xử lý cập nhật tổng tiền khi chọn shipping
+            $('.shipping select[name=shipping]').change(function() {
+                let cost = parseFloat($(this).find('option:selected').data('price')) || 0;
+                let subtotal = parseFloat($('.order_subtotal').data('price'));
+                let coupon = parseFloat($('.coupon_price').data('price')) || 0;
+                $('#order_total_price span').text('$' + (subtotal + cost - coupon).toFixed(2));
+            });
+        });
+    </script>
 
 @endpush

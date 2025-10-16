@@ -234,3 +234,42 @@ class HomeController extends Controller
 
     
 }
+
+    /**
+     * Lưu thông tin địa chỉ của user đang đăng nhập
+     */
+    public function saveAddress(Request $request)
+    {
+        $user = Auth::user();
+
+        // Validate dữ liệu gửi lên (ràng buộc dữ liệu đầu vào)
+        $request->validate([
+            'first_name' => 'required|string|max:50',
+            'last_name'  => 'required|string|max:50',
+            'email'      => 'required|email',
+            'phone'      => 'required|string|max:20',
+            'country'    => 'nullable|string|max:100',
+            'address1'   => 'required|string|max:255',
+            'address2'   => 'nullable|string|max:255',
+        ]);
+
+        // Lưu thông tin cá nhân cơ bản
+        $user->update([
+            'first_name' => $request->first_name,
+            'last_name'  => $request->last_name,
+            'email'      => $request->email,
+            'phone'      => $request->phone,
+        ]);
+
+        // Lưu hoặc cập nhật địa chỉ
+        $user->address()->updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'address1' => $request->address1,
+                'address2' => $request->address2,
+                'country'  => $request->country ?? 'Vietnam',
+            ]
+        );
+
+        return response()->json(['success' => true, 'message' => 'Đã lưu địa chỉ và thông tin cá nhân thành công.']);
+    }
